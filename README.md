@@ -68,3 +68,6 @@ El sistema facilita el registro de préstamos de libros y el cálculo automátic
 
 
 <img width="792" height="387" alt="image" src="https://github.com/user-attachments/assets/4ef44de1-c8c7-4beb-b45a-ef15802557c3" />
+
+<img width="828" height="417" alt="image" src="https://github.com/user-attachments/assets/37105a1a-76a8-4745-aa31-57bf1355528b" />
+
