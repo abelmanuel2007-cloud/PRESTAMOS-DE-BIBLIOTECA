@@ -1,0 +1,432 @@
+using System;
+using System.Drawing;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
+
+namespace examenfinal
+{
+	public partial class frmPrestamos : Form
+	{
+		// Variables del sistema
+		private bool prestamoActivo = false;
+		private DateTime fechaPrestamo;
+		private DateTime fechaLimite;
+		private decimal moraAcumulada = 0;
+
+		// Controles del formulario
+		private TextBox txtEstudiante;
+		private TextBox txtCodigo;
+		private TextBox txtTitulo;
+		private TextBox txtDias;
+
+		private DateTimePicker dtpPrestamo;
+		private DateTimePicker dtpDevolucion;
+
+		private Label lblFechaLimite;
+		private Label lblResultado;
+		private Label lblAcumulado;
+
+		private Button btnPrestar;
+		private Button btnDevolver;
+		private Button btnSalir;
+
+		private ErrorProvider errores;
+
+		public frmPrestamos()
+		{
+			InitializeComponent();
+			CrearFormulario();
+		}
+
+		private void CrearFormulario()
+		{
+			// Configuración de ventana
+			Text = "Biblioteca - Préstamos (frmPrestamos)";
+			Size = new Size(820, 410);
+			StartPosition = FormStartPosition.CenterScreen;
+			FormBorderStyle = FormBorderStyle.FixedSingle;
+			MaximizeBox = false;
+			Font = new Font("Segoe UI", 10);
+			BackColor = Color.WhiteSmoke;
+
+			// Evitar controles duplicados del diseñador
+			Controls.Clear();
+
+			errores = new ErrorProvider();
+			errores.ContainerControl = this;
+
+			// Título
+			Label titulo = new Label();
+			titulo.Text = "BIBLIOTECA - PRÉSTAMOS";
+			titulo.Font = new Font("Segoe UI", 15, FontStyle.Bold);
+			titulo.Location = new Point(230, 20);
+			titulo.AutoSize = true;
+			Controls.Add(titulo);
+
+			// Estudiante
+			CrearEtiqueta("Estudiante:", 35, 80);
+
+			txtEstudiante = CrearTexto(
+				"txtEstudiante", 145, 75, 280);
+
+			// Código
+			CrearEtiqueta("Código:", 465, 80);
+
+			txtCodigo = CrearTexto(
+				"txtCodigo", 550, 75, 110);
+
+			// Título del libro
+			CrearEtiqueta("Título:", 35, 125);
+
+			txtTitulo = CrearTexto(
+				"txtTitulo", 145, 120, 280);
+
+			// Fecha préstamo
+			CrearEtiqueta("Fecha:", 465, 125);
+
+			dtpPrestamo = new DateTimePicker();
+			dtpPrestamo.Name = "dtpPrestamo";
+			dtpPrestamo.Format = DateTimePickerFormat.Short;
+			dtpPrestamo.Location = new Point(550, 120);
+			dtpPrestamo.Width = 130;
+			Controls.Add(dtpPrestamo);
+
+			// Días
+			CrearEtiqueta("Días:", 35, 170);
+
+			txtDias = CrearTexto(
+				"txtDias", 145, 165, 80);
+
+			// Fecha límite
+			lblFechaLimite = new Label();
+			lblFechaLimite.Name = "lblFechaLimite";
+			lblFechaLimite.Text = "Fecha límite: --/--/----";
+			lblFechaLimite.Font =
+				new Font("Segoe UI", 10, FontStyle.Bold);
+			lblFechaLimite.Location = new Point(280, 170);
+			lblFechaLimite.AutoSize = true;
+			Controls.Add(lblFechaLimite);
+
+			// Fecha devolución
+			CrearEtiqueta("Devuelto el:", 35, 220);
+
+			dtpDevolucion = new DateTimePicker();
+			dtpDevolucion.Name = "dtpDevolucion";
+			dtpDevolucion.Format = DateTimePickerFormat.Short;
+			dtpDevolucion.Location = new Point(145, 215);
+			dtpDevolucion.Width = 140;
+			Controls.Add(dtpDevolucion);
+
+			// Resultado
+			lblResultado = new Label();
+			lblResultado.Name = "lblResultado";
+			lblResultado.Text =
+				"Retraso: 0 días    Mora: RD$ 0.00";
+			lblResultado.Location = new Point(320, 220);
+			lblResultado.AutoSize = true;
+			Controls.Add(lblResultado);
+
+			// Mora acumulada
+			lblAcumulado = new Label();
+			lblAcumulado.Text =
+				"Mora acumulada: RD$ 0.00";
+			lblAcumulado.Location = new Point(35, 270);
+			lblAcumulado.AutoSize = true;
+			lblAcumulado.ForeColor = Color.DarkGreen;
+			Controls.Add(lblAcumulado);
+
+			// Botón Prestar
+			btnPrestar = new Button();
+			btnPrestar.Name = "btnPrestar";
+			btnPrestar.Text = "Prestar";
+			btnPrestar.Location = new Point(35, 310);
+			btnPrestar.Size = new Size(130, 40);
+			btnPrestar.Click += btnPrestar_Click;
+			Controls.Add(btnPrestar);
+
+			// Botón Devolver
+			btnDevolver = new Button();
+			btnDevolver.Name = "btnDevolver";
+			btnDevolver.Text = "Devolver";
+			btnDevolver.Location = new Point(180, 310);
+			btnDevolver.Size = new Size(130, 40);
+			btnDevolver.Click += btnDevolver_Click;
+			Controls.Add(btnDevolver);
+
+			// Botón Salir
+			btnSalir = new Button();
+			btnSalir.Name = "btnSalir";
+			btnSalir.Text = "Salir";
+			btnSalir.Location = new Point(640, 310);
+			btnSalir.Size = new Size(130, 40);
+			btnSalir.Click += btnSalir_Click;
+			Controls.Add(btnSalir);
+		}
+
+		// Método para crear etiquetas
+		private void CrearEtiqueta(
+			string texto, int x, int y)
+		{
+			Label etiqueta = new Label();
+			etiqueta.Text = texto;
+			etiqueta.Location = new Point(x, y);
+			etiqueta.AutoSize = true;
+			Controls.Add(etiqueta);
+		}
+
+		// Método para crear TextBox
+		private TextBox CrearTexto(
+			string nombre, int x, int y, int ancho)
+		{
+			TextBox caja = new TextBox();
+			caja.Name = nombre;
+			caja.Location = new Point(x, y);
+			caja.Width = ancho;
+			Controls.Add(caja);
+
+			return caja;
+		}
+
+		// BOTÓN PRESTAR
+		private void btnPrestar_Click(
+			object sender, EventArgs e)
+		{
+			errores.Clear();
+
+			bool valido = true;
+
+			// Validar estudiante
+			if (string.IsNullOrWhiteSpace(txtEstudiante.Text) ||
+				!Regex.IsMatch(
+					txtEstudiante.Text.Trim(),
+					@"^[\p{L}\s]+$"))
+			{
+				errores.SetError(
+					txtEstudiante,
+					"Solo se permiten letras y espacios.");
+
+				valido = false;
+			}
+
+			// Validar código
+			if (!Regex.IsMatch(
+				txtCodigo.Text, @"^\d{4}$"))
+			{
+				errores.SetError(
+					txtCodigo,
+					"El código debe tener exactamente 4 dígitos.");
+
+				valido = false;
+			}
+
+			// Validar título
+			if (string.IsNullOrWhiteSpace(txtTitulo.Text))
+			{
+				errores.SetError(
+					txtTitulo,
+					"Debe ingresar el título del libro.");
+
+				valido = false;
+			}
+
+			// Validar días
+			int dias;
+
+			if (!int.TryParse(txtDias.Text, out dias) ||
+				dias < 1 || dias > 15)
+			{
+				errores.SetError(
+					txtDias,
+					"Ingrese un número entre 1 y 15.");
+
+				valido = false;
+			}
+
+			// Mostrar error
+			if (!valido)
+			{
+				MessageBox.Show(
+					"Hay campos inválidos. Verifique los datos.",
+					"Error",
+					MessageBoxButtons.OK,
+					MessageBoxIcon.Error);
+
+				return;
+			}
+
+			// Calcular fecha límite
+			fechaPrestamo = dtpPrestamo.Value.Date;
+			fechaLimite = fechaPrestamo.AddDays(dias);
+
+			lblFechaLimite.Text =
+				"Fecha límite: " +
+				fechaLimite.ToString("dd/MM/yyyy");
+
+			lblResultado.Text =
+				"Retraso: 0 días    Mora: RD$ 0.00";
+
+			prestamoActivo = true;
+
+			// Bloquear campos
+			txtEstudiante.Enabled = false;
+			txtCodigo.Enabled = false;
+			txtTitulo.Enabled = false;
+			txtDias.Enabled = false;
+			dtpPrestamo.Enabled = false;
+
+			btnPrestar.Enabled = false;
+
+			MessageBox.Show(
+				"Préstamo registrado correctamente.\n\n" +
+				"Estudiante: " + txtEstudiante.Text + "\n" +
+				"Libro: " + txtTitulo.Text + "\n" +
+				"Fecha límite: " +
+				fechaLimite.ToString("dd/MM/yyyy"),
+				"Préstamo exitoso",
+				MessageBoxButtons.OK,
+				MessageBoxIcon.Information);
+		}
+
+		
+		private void btnDevolver_Click(
+			object sender, EventArgs e)
+		{
+			errores.Clear();
+
+			// Verificar préstamo activo
+			if (!prestamoActivo)
+			{
+				MessageBox.Show(
+					"No existe un préstamo registrado.",
+					"Advertencia",
+					MessageBoxButtons.OK,
+					MessageBoxIcon.Warning);
+
+				return;
+			}
+
+			DateTime devolucion =
+				dtpDevolucion.Value.Date;
+
+			
+			if (devolucion < fechaPrestamo)
+			{
+				errores.SetError(
+					dtpDevolucion,
+					"La devolución no puede ser anterior al préstamo.");
+
+				MessageBox.Show(
+					"Fecha de devolución inválida.",
+					"Error",
+					MessageBoxButtons.OK,
+					MessageBoxIcon.Error);
+
+				return;
+			}
+
+			// Calcular retraso
+			int retraso = Math.Max(
+				0,
+				(devolucion - fechaLimite).Days);
+
+			// Calcular mora
+			decimal mora = retraso * 25m;
+
+			// Advertencia por retraso
+			if (retraso > 0)
+			{
+				MessageBox.Show(
+					"El libro tiene " +
+					retraso + " días de retraso.",
+					"Advertencia",
+					MessageBoxButtons.OK,
+					MessageBoxIcon.Warning);
+			}
+
+			// Confirmar devolución
+			DialogResult respuesta = MessageBox.Show(
+				"¿Desea confirmar la devolución?",
+				"Confirmar devolución",
+				MessageBoxButtons.YesNo,
+				MessageBoxIcon.Question);
+
+			if (respuesta != DialogResult.Yes)
+			{
+				return;
+			}
+
+			// Acumular mora
+			moraAcumulada += mora;
+
+			// Mostrar resultado
+			lblResultado.Text =
+				"Retraso: " + retraso +
+				" días    Mora: RD$ " +
+				mora.ToString("N2");
+
+			lblAcumulado.Text =
+				"Mora acumulada: RD$ " +
+				moraAcumulada.ToString("N2");
+
+			MessageBox.Show(
+				"Devolución registrada.\n\n" +
+				"Días de retraso: " + retraso + "\n" +
+				"Mora a pagar: RD$ " +
+				mora.ToString("N2") + "\n" +
+				"Mora acumulada: RD$ " +
+				moraAcumulada.ToString("N2"),
+				"Información",
+				MessageBoxButtons.OK,
+				MessageBoxIcon.Information);
+
+			// Desbloquear campos
+			prestamoActivo = false;
+
+			txtEstudiante.Enabled = true;
+			txtCodigo.Enabled = true;
+			txtTitulo.Enabled = true;
+			txtDias.Enabled = true;
+			dtpPrestamo.Enabled = true;
+
+			btnPrestar.Enabled = true;
+		}
+
+		// BOTÓN SALIR
+		private void btnSalir_Click(
+			object sender, EventArgs e)
+		{
+			DialogResult respuesta = MessageBox.Show(
+				"¿Está seguro de que desea salir?",
+				"Confirmar salida",
+				MessageBoxButtons.YesNo,
+				MessageBoxIcon.Question);
+
+			if (respuesta == DialogResult.Yes)
+			{
+				Application.Exit();
+			}
+		}
+
+		// Eventos existentes del diseñador
+		private void Form1_Load(object sender, EventArgs e)
+		{
+		}
+
+		private void button1_Click(object sender, EventArgs e)
+		{
+		}
+
+		private void label2_Click(object sender, EventArgs e)
+		{
+		}
+
+		private void label3_Click(object sender, EventArgs e)
+		{
+		}
+
+		private void dateTimePicker2_ValueChanged(
+			object sender, EventArgs e)
+		{
+		}
+	}
+}
